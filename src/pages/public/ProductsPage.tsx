@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { isAxiosError } from 'axios'
 
 import { ProductGrid } from '@/features/catalog/ProductGrid'
 import { CategoryFilter } from '@/features/catalog/CategoryFilter'
@@ -24,7 +25,7 @@ export function ProductsPage() {
   const ordering = (searchParams.get('ordering') ?? '') as ProductOrdering
   const page = parseInt(searchParams.get('page') ?? '1', 10) || 1
 
-  const { data, isLoading, isError } = useProducts({
+  const { data, error, isLoading, isError } = useProducts({
     category: category ?? undefined,
     brand: brand ?? undefined,
     search: search || undefined,
@@ -32,16 +33,19 @@ export function ProductsPage() {
     page,
   })
 
-  // Reset to page 1 if filters change while we're on a deeper page.
+  // A stale link can point past the last page (the server answers 404).
   useEffect(() => {
-    if (page > 1 && data && data.results.length === 0 && data.count > 0) {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev)
-        next.set('page', '1')
-        return next
-      })
+    if (page > 1 && isAxiosError(error) && error.response?.status === 404) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          next.delete('page')
+          return next
+        },
+        { replace: true },
+      )
     }
-  }, [page, data, setSearchParams])
+  }, [page, error, setSearchParams])
 
   const updateParam = (key: string, value: string | null) => {
     setSearchParams((prev) => {

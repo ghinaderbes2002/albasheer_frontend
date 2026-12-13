@@ -1,22 +1,14 @@
-import { api } from '@/lib/api'
+import { api, getAllPages } from '@/lib/api'
 import type {
   CreateOrderPayload,
   OrderDetail,
   OrderListItem,
   OrderTracking,
-  PaginatedResponse,
   UpdateOrderStatusPayload,
 } from '@/types/api'
 
-function unwrap<T>(data: T[] | PaginatedResponse<T>): T[] {
-  return Array.isArray(data) ? data : data.results
-}
-
 export async function getMyOrders(): Promise<OrderListItem[]> {
-  const { data } = await api.get<
-    OrderListItem[] | PaginatedResponse<OrderListItem>
-  >('/api/orders/')
-  return unwrap(data)
+  return getAllPages<OrderListItem>('/api/orders/')
 }
 
 export async function getOrder(id: number | string): Promise<OrderDetail> {

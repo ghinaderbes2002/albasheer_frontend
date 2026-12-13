@@ -1,12 +1,7 @@
-import { api } from '@/lib/api'
+import { api, getAllPages } from '@/lib/api'
 import type {
   BranchOrderDetail,
-  PaginatedResponse,
 } from '@/types/api'
-
-function unwrap<T>(data: T[] | PaginatedResponse<T>): T[] {
-  return Array.isArray(data) ? data : data.results
-}
 
 /**
  * Backend returns each item as the same shape as `BranchOrderDetailSerializer`,
@@ -14,10 +9,7 @@ function unwrap<T>(data: T[] | PaginatedResponse<T>): T[] {
  * endpoint exists.
  */
 export async function getDeliveryOrders(): Promise<BranchOrderDetail[]> {
-  const { data } = await api.get<
-    BranchOrderDetail[] | PaginatedResponse<BranchOrderDetail>
-  >('/api/delivery/orders/')
-  return unwrap(data)
+  return getAllPages<BranchOrderDetail>('/api/delivery/orders/')
 }
 
 export async function startDeliveryOrder(
