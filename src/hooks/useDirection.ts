@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -7,7 +7,9 @@ import { useTranslation } from 'react-i18next'
  */
 export function useDirectionSync() {
   const { i18n } = useTranslation()
-  useEffect(() => {
+  // A layout effect, so the new direction is in place before any component's
+  // useEffect measures or scrolls the page.
+  useLayoutEffect(() => {
     const lang = i18n.language || 'ar'
     const dir = lang.startsWith('ar') ? 'rtl' : 'ltr'
     document.documentElement.lang = lang

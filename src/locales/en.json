@@ -179,6 +179,13 @@
     "addToFavorites": "Add to favorites",
     "removeFromFavorites": "Remove from favorites",
     "clearSelection": "Clear selection",
+    "brand": "Brand",
+    "allBrands": "All brands",
+    "searchBrand": "Search brands...",
+    "noBrands": "No matching brands",
+    "clearBrand": "Clear brand",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
     "sort": {
       "default": "Default order",
       "priceAsc": "Price: low to high",

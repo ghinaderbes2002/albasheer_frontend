@@ -1,5 +1,6 @@
-import { api } from '@/lib/api'
+import { api, getAllPages } from '@/lib/api'
 import type {
+  Brand,
   Category,
   PaginatedResponse,
   ProductDetail,
@@ -38,6 +39,14 @@ export async function getCategories(): Promise<Category[]> {
     '/api/products/categories/',
   )
   return Array.isArray(data) ? data : data.results
+}
+
+/** Brands with something to buy, optionally within one category. */
+export async function getCatalogBrands(category: string | null): Promise<Brand[]> {
+  return getAllPages<Brand>(
+    '/api/products/brands/',
+    category ? { category } : { in_stock: 1 },
+  )
 }
 
 export async function getProducts(

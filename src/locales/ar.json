@@ -179,6 +179,13 @@
     "addToFavorites": "أضف إلى المفضلة",
     "removeFromFavorites": "أزل من المفضلة",
     "clearSelection": "إلغاء الاختيار",
+    "brand": "الشركة",
+    "allBrands": "كل الشركات",
+    "searchBrand": "ابحث عن شركة...",
+    "noBrands": "لا توجد شركات مطابقة",
+    "clearBrand": "إلغاء اختيار الشركة",
+    "scrollLeft": "تمرير لليسار",
+    "scrollRight": "تمرير لليمين",
     "sort": {
       "default": "الترتيب الافتراضي",
       "priceAsc": "السعر: من الأقل للأعلى",

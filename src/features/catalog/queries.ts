@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  getCatalogBrands,
   getCategories,
   getFeaturedProducts,
   getProduct,
@@ -9,7 +10,6 @@ import {
   toggleFavorite,
   type ProductListParams,
 } from '@/api/products'
-import { getBrands } from '@/api/admin'
 import { useAuthStore } from '@/store/auth'
 
 export const catalogKeys = {
@@ -33,10 +33,10 @@ export function useFeaturedProducts() {
   })
 }
 
-export function useCatalogBrands() {
+export function useCatalogBrands(category: string | null) {
   return useQuery({
-    queryKey: catalogKeys.brands(),
-    queryFn: getBrands,
+    queryKey: [...catalogKeys.brands(), category] as const,
+    queryFn: () => getCatalogBrands(category),
     staleTime: 5 * 60 * 1000,
   })
 }
