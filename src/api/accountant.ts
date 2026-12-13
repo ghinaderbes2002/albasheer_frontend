@@ -1,4 +1,4 @@
-import { api } from '@/lib/api'
+import { api, getAllPages } from '@/lib/api'
 import type {
   AdminProduct,
   LowStockEntry,
@@ -21,11 +21,7 @@ export async function getAccountantProducts(params?: {
   search?: string
   category?: number | string
 }): Promise<AdminProduct[]> {
-  const { data } = await api.get<AdminProduct[] | PaginatedResponse<AdminProduct>>(
-    '/api/admin/accountant/products/',
-    { params },
-  )
-  return unwrap(data)
+  return getAllPages<AdminProduct>('/api/admin/accountant/products/', params)
 }
 
 export async function getAccountantProduct(

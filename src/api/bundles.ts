@@ -1,11 +1,8 @@
-import { api } from '@/lib/api'
-import type { Bundle, PaginatedResponse } from '@/types/api'
+import { api, getAllPages } from '@/lib/api'
+import type { Bundle } from '@/types/api'
 
 export async function getBundles(): Promise<Bundle[]> {
-  const { data } = await api.get<Bundle[] | PaginatedResponse<Bundle>>(
-    '/api/products/bundles/',
-  )
-  return Array.isArray(data) ? data : data.results
+  return getAllPages<Bundle>('/api/products/bundles/')
 }
 
 export async function getBundle(id: number | string): Promise<Bundle> {

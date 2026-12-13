@@ -1,4 +1,4 @@
-import { api } from '@/lib/api'
+import { api, getAllPages } from '@/lib/api'
 import type {
   AdminAd,
   AdminBranch,
@@ -42,11 +42,7 @@ export async function getAdminUsers(params?: {
   role?: string
   search?: string
 }): Promise<AdminUser[]> {
-  const { data } = await api.get<AdminUser[] | PaginatedResponse<AdminUser>>(
-    '/api/admin/users/',
-    { params },
-  )
-  return unwrap(data)
+  return getAllPages<AdminUser>('/api/admin/users/', params)
 }
 
 export async function getAdminUser(id: number | string): Promise<AdminUser> {
@@ -84,10 +80,7 @@ export async function resetUserPassword(
 
 // ─── Branches ─────────────────────────────────────────────────────────
 export async function getAdminBranches(): Promise<AdminBranch[]> {
-  const { data } = await api.get<AdminBranch[] | PaginatedResponse<AdminBranch>>(
-    '/api/admin/branches/',
-  )
-  return unwrap(data)
+  return getAllPages<AdminBranch>('/api/admin/branches/')
 }
 
 export async function createAdminBranch(
@@ -114,10 +107,7 @@ export async function deleteAdminBranch(id: number | string): Promise<void> {
 
 // ─── Cities ───────────────────────────────────────────────────────────
 export async function getAdminCities(): Promise<AdminCity[]> {
-  const { data } = await api.get<AdminCity[] | PaginatedResponse<AdminCity>>(
-    '/api/admin/cities/',
-  )
-  return unwrap(data)
+  return getAllPages<AdminCity>('/api/admin/cities/')
 }
 
 export async function createAdminCity(payload: {
@@ -144,10 +134,7 @@ export async function deleteAdminCity(id: number | string): Promise<void> {
 
 // ─── Categories ───────────────────────────────────────────────────────
 export async function getAdminCategories(): Promise<AdminCategory[]> {
-  const { data } = await api.get<AdminCategory[] | PaginatedResponse<AdminCategory>>(
-    '/api/admin/categories/',
-  )
-  return unwrap(data)
+  return getAllPages<AdminCategory>('/api/admin/categories/')
 }
 
 export async function createAdminCategory(payload: FormData): Promise<AdminCategory> {
@@ -172,14 +159,12 @@ export async function deleteAdminCategory(id: number | string): Promise<void> {
 
 // ─── Brands (public list for product form) ────────────────────────────
 export async function getBrands(): Promise<Brand[]> {
-  const { data } = await api.get<Brand[] | PaginatedResponse<Brand>>('/api/products/brands/')
-  return Array.isArray(data) ? data : data.results ?? []
+  return getAllPages<Brand>('/api/products/brands/')
 }
 
 // ─── Admin Brands (full CRUD) ─────────────────────────────────────────
 export async function getAdminBrands(): Promise<Brand[]> {
-  const { data } = await api.get<Brand[] | PaginatedResponse<Brand>>('/api/admin/brands/')
-  return unwrap(data)
+  return getAllPages<Brand>('/api/admin/brands/')
 }
 
 export async function createBrand(payload: { name: string; name_ar: string }): Promise<Brand> {
@@ -197,36 +182,12 @@ export async function deleteAdminBrand(id: number): Promise<void> {
 }
 
 // ─── Products ─────────────────────────────────────────────────────────
-async function fetchProductPage(
-  url: string,
-  params?: { category?: number | string; search?: string; is_available?: boolean },
-): Promise<AdminProduct[] | PaginatedResponse<AdminProduct>> {
-  const response = await api.get<AdminProduct[] | PaginatedResponse<AdminProduct>>(url, { params })
-  return response.data
-}
-
 export async function getAdminProducts(params?: {
   category?: number | string
   search?: string
   is_available?: boolean
 }): Promise<AdminProduct[]> {
-  // The endpoint paginates at 20 per page — follow `next` so the admin list
-  // isn't silently capped to the first page (products beyond it were only
-  // reachable by searching for them by name).
-  const results: AdminProduct[] = []
-  let nextUrl: string | null = '/api/admin/products/'
-  let nextParams = params
-  while (nextUrl !== null) {
-    const page = await fetchProductPage(nextUrl, nextParams)
-    if (Array.isArray(page)) {
-      results.push(...page)
-      break
-    }
-    results.push(...page.results)
-    nextUrl = page.next
-    nextParams = undefined // `next` already encodes the query params
-  }
-  return results
+  return getAllPages<AdminProduct>('/api/admin/products/', params)
 }
 
 export async function getAdminProduct(id: number | string): Promise<AdminProduct> {
@@ -293,10 +254,7 @@ export async function updateAdminProductSpecs(
 
 // ─── Bundles ──────────────────────────────────────────────────────────
 export async function getAdminBundles(): Promise<AdminBundle[]> {
-  const { data } = await api.get<AdminBundle[] | PaginatedResponse<AdminBundle>>(
-    '/api/admin/bundles/',
-  )
-  return unwrap(data)
+  return getAllPages<AdminBundle>('/api/admin/bundles/')
 }
 
 export async function getAdminBundle(id: number | string): Promise<AdminBundleDetail> {
@@ -357,11 +315,7 @@ export async function getAdminOrders(params?: {
   date_from?: string
   date_to?: string
 }): Promise<AdminOrder[]> {
-  const { data } = await api.get<AdminOrder[] | PaginatedResponse<AdminOrder>>(
-    '/api/admin/orders/',
-    { params },
-  )
-  return unwrap(data)
+  return getAllPages<AdminOrder>('/api/admin/orders/', params)
 }
 
 export async function getAdminOrder(id: number | string): Promise<OrderDetail> {
@@ -407,8 +361,7 @@ export async function markAdminOrderReady(id: number | string): Promise<void> {
 
 // ─── Ads ──────────────────────────────────────────────────────────────
 export async function getAdminAds(): Promise<AdminAd[]> {
-  const { data } = await api.get<AdminAd[] | PaginatedResponse<AdminAd>>('/api/admin/ads/')
-  return unwrap(data)
+  return getAllPages<AdminAd>('/api/admin/ads/')
 }
 
 export async function getAdminAd(id: number | string): Promise<AdminAd> {
@@ -440,10 +393,7 @@ export async function toggleAdActive(id: number | string): Promise<AdminAd> {
 
 // ─── Payment Methods ──────────────────────────────────────────────────
 export async function getAdminPaymentMethods(): Promise<AdminPaymentMethod[]> {
-  const { data } = await api.get<AdminPaymentMethod[] | PaginatedResponse<AdminPaymentMethod>>(
-    '/api/admin/payment-methods/',
-  )
-  return unwrap(data)
+  return getAllPages<AdminPaymentMethod>('/api/admin/payment-methods/')
 }
 
 export async function createAdminPaymentMethod(payload: FormData): Promise<AdminPaymentMethod> {
@@ -509,8 +459,7 @@ export async function getTopBranchesReport(params?: {
 
 // ─── Variant Types ────────────────────────────────────────────────────
 export async function getAdminVariantTypes(): Promise<VariantType[]> {
-  const { data } = await api.get<VariantType[] | PaginatedResponse<VariantType>>('/api/admin/variant-types/')
-  return unwrap(data)
+  return getAllPages<VariantType>('/api/admin/variant-types/')
 }
 
 export async function createAdminVariantType(payload: { name: string; name_ar: string }): Promise<VariantType> {

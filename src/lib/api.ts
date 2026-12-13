@@ -4,6 +4,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { useAuthStore } from '@/store/auth'
+import type { PaginatedResponse } from '@/types/api'
 
 export const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
@@ -91,6 +92,25 @@ api.interceptors.response.use(
     return Promise.reject(err)
   },
 )
+
+/**
+ * Collect every page of a DRF list endpoint. Asks by page number instead of
+ * following `next`, whose host/scheme can be wrong behind a proxy.
+ */
+export async function getAllPages<T>(
+  url: string,
+  params?: object,
+): Promise<T[]> {
+  const results: T[] = []
+  for (let page = 1; ; page++) {
+    const { data } = await api.get<T[] | PaginatedResponse<T>>(url, {
+      params: { ...params, page, page_size: 100 },
+    })
+    if (Array.isArray(data)) return data
+    results.push(...data.results)
+    if (!data.next) return results
+  }
+}
 
 /**
  * Convert a relative `/media/...` path coming from the backend to an absolute

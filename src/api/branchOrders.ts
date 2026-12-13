@@ -1,4 +1,4 @@
-import { api } from '@/lib/api'
+import { api, getAllPages } from '@/lib/api'
 import type {
   AdminUser,
   AssignDeliveryPayload,
@@ -12,10 +12,6 @@ import type {
   RejectOrderPayload,
 } from '@/types/api'
 
-function unwrap<T>(data: T[] | PaginatedResponse<T>): T[] {
-  return Array.isArray(data) ? data : data.results
-}
-
 export interface BranchOrdersParams {
   status?: OrderStatus
 }
@@ -23,10 +19,7 @@ export interface BranchOrdersParams {
 export async function getBranchOrders(
   params: BranchOrdersParams = {},
 ): Promise<BranchOrderListItem[]> {
-  const { data } = await api.get<
-    BranchOrderListItem[] | PaginatedResponse<BranchOrderListItem>
-  >('/api/branch/orders/', { params })
-  return unwrap(data)
+  return getAllPages<BranchOrderListItem>('/api/branch/orders/', params)
 }
 
 export async function getBranchOrder(
@@ -95,11 +88,7 @@ export async function getBranchDeliveryStaff(): Promise<DeliveryStaff[]> {
 }
 
 export async function listBranchStaff(): Promise<AdminUser[]> {
-  const { data } = await api.get<AdminUser[] | PaginatedResponse<AdminUser>>(
-    '/api/admin/users/',
-    { params: { role: 'delivery' } },
-  )
-  return Array.isArray(data) ? data : data.results
+  return getAllPages<AdminUser>('/api/admin/users/', { role: 'delivery' })
 }
 
 export async function createBranchStaff(payload: CreateBranchStaffPayload): Promise<AdminUser> {

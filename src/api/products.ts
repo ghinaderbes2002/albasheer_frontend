@@ -29,11 +29,8 @@ export interface ProductListParams {
   ordering?: ProductOrdering
 }
 
-/**
- * Backend `/api/products/` is NOT paginated (confirmed with backend).
- * The page size we apply client-side so the UI stays paginated.
- */
-export const PRODUCTS_PAGE_SIZE = 12
+/** Must match the backend's `PAGE_SIZE` — it drives the "page X / Y" count. */
+export const PRODUCTS_PAGE_SIZE = 20
 
 export async function getCategories(): Promise<Category[]> {
   // Backend returns a plain array — no pagination on categories.
@@ -46,35 +43,11 @@ export async function getCategories(): Promise<Category[]> {
 export async function getProducts(
   params: ProductListParams = {},
 ): Promise<PaginatedResponse<ProductListItem>> {
-  const { page, ordering, ...filterParams } = params
-  const { data } = await api.get<
-    ProductListItem[] | PaginatedResponse<ProductListItem>
-  >('/api/products/', { params: filterParams })
-
-  const sortFn =
-    ordering === 'price_asc'
-      ? (a: ProductListItem, b: ProductListItem) => parseFloat(a.price) - parseFloat(b.price)
-      : ordering === 'price_desc'
-        ? (a: ProductListItem, b: ProductListItem) => parseFloat(b.price) - parseFloat(a.price)
-        : null
-
-  if (Array.isArray(data)) {
-    const items = sortFn ? [...data].sort(sortFn) : data
-    const pageNum = Math.max(1, page ?? 1)
-    const start = (pageNum - 1) * PRODUCTS_PAGE_SIZE
-    const end = start + PRODUCTS_PAGE_SIZE
-    return {
-      count: items.length,
-      next: end < items.length ? `?page=${pageNum + 1}` : null,
-      previous: pageNum > 1 ? `?page=${pageNum - 1}` : null,
-      results: items.slice(start, end),
-    }
-  }
-
-  // Paginated backend response — sort the current page
-  if (sortFn) {
-    return { ...data, results: [...data.results].sort(sortFn) }
-  }
+  // Filtering, sorting and paging all happen on the server.
+  const { data } = await api.get<PaginatedResponse<ProductListItem>>(
+    '/api/products/',
+    { params: { ...params, ordering: params.ordering || undefined } },
+  )
   return data
 }
 
