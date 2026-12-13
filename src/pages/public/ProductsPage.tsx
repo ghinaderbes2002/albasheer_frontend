@@ -10,7 +10,6 @@ import { SearchBar } from '@/features/catalog/SearchBar'
 import { Pagination } from '@/features/catalog/Pagination'
 import { useProducts } from '@/features/catalog/queries'
 import { PRODUCTS_PAGE_SIZE, type ProductOrdering } from '@/api/products'
-import { PageHero } from '@/components/shared/PageHero'
 import { Seo } from '@/components/shared/Seo'
 
 const PAGE_SIZE = PRODUCTS_PAGE_SIZE
@@ -59,44 +58,41 @@ export function ProductsPage() {
   }
 
   return (
-    <div>
+    <>
       <Seo title={t('nav.products')} description={t('catalog.heroSubtitle')} url="/products" />
-      <PageHero
-        title={t('nav.products')}
-        subtitle={t('catalog.heroSubtitle')}
-        image="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1200&q=75&auto=format&fit=crop"
-      />
-    <div className="mx-auto w-full max-w-7xl px-4 py-8">
+    <div className="mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:pt-7">
+      <h1 className="mb-4 text-2xl font-bold text-foreground">{t('nav.products')}</h1>
 
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchBar
           value={search}
           onChange={(v) => updateParam('search', v)}
           placeholder={t('catalog.searchPlaceholder')}
           className="sm:w-96"
         />
-        <select
-          value={ordering}
-          onChange={(e) => updateParam('ordering', e.target.value)}
-          className="h-10 rounded-full border border-border bg-card px-4 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-        >
-          <option value="">{t('catalog.sort.default')}</option>
-          <option value="price_asc">{t('catalog.sort.priceAsc')}</option>
-          <option value="price_desc">{t('catalog.sort.priceDesc')}</option>
-        </select>
+        <div className="grid grid-cols-2 gap-3 sm:ms-auto sm:flex">
+          <BrandFilter
+            category={category}
+            active={brand}
+            onChange={(slug) => updateParam('brand', slug)}
+            className="sm:w-52"
+          />
+          <select
+            value={ordering}
+            onChange={(e) => updateParam('ordering', e.target.value)}
+            className="h-10 min-w-0 rounded-full border border-border bg-card px-4 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          >
+            <option value="">{t('catalog.sort.default')}</option>
+            <option value="price_asc">{t('catalog.sort.priceAsc')}</option>
+            <option value="price_desc">{t('catalog.sort.priceDesc')}</option>
+          </select>
+        </div>
       </div>
 
-      <div className="mb-3">
+      <div className="mb-5">
         <CategoryFilter
           active={category}
           onChange={(slug) => updateParam('category', slug)}
-        />
-      </div>
-
-      <div className="mb-6">
-        <BrandFilter
-          active={brand}
-          onChange={(slug) => updateParam('brand', slug)}
         />
       </div>
 
@@ -119,6 +115,6 @@ export function ProductsPage() {
         </div>
       )}
     </div>
-    </div>
+    </>
   )
 }

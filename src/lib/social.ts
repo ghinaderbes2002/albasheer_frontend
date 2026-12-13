@@ -13,8 +13,8 @@
  *    whatsapp : 'https://wa.me/963999999999'   // E.164 phone, no '+'
  */
 export const SOCIAL_LINKS = {
-  instagram: 'https://instagram.com/albasheer',
-  facebook: 'https://facebook.com/albasheer',
+  instagram: 'https://www.instagram.com/albasheer_business',
+  facebook: 'https://www.facebook.com/share/19v6TkUFRU/',
   whatsapp: 'https://wa.me/963999999999',
 } as const
 
